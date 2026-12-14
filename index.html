@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote to Talking Point</title>
+<meta name="claude:search" content="A deck of flip cards for an educator workshop. Each card turns three times: first a public figure's quote, then who said it with a space for their photo, then the talking point, what it means, how it shows up in schools, and a live link to the source. Plain white cards in a grid with shuffle and reset controls, like a printed discussion deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, serious workshop tool; nothing decorative.
+   IDEA: a printed discussion deck of index cards, turned over in three steps.
+   PICTURE: the card grid itself, at the top under a short title.
+   COLOUR and TYPE: white cards, dark ink, deep teal for the talking-point side; serif italic quotes, Public Sans elsewhere.
+   LAYOUT: title + controls, then a responsive grid; one column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f1,#14171a);--card:light-dark(#ffffff,#1e2226);--ink:light-dark(#15181c,#e9ecee);--mute:light-dark(#5a636b,#a4adb4);--back:light-dark(#0f4f54,#123f43);--backink:#f2f7f7;--line:light-dark(#d9dee2,#30363c);--acc:light-dark(#0f5e63,#6cc3c8);--who:light-dark(#f6f7f8,#22272c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding-bottom:8px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:68ch;margin:0 0 18px;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px/1 "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,.card:focus-visible,.up:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+</style>
+<div class="band">
+<header>
+<h1>Who said it, and what's the talking point?</h1>
+<p class="lede">Each card turns three times: the quote, then who said it, then the talking point and source. Talk it over before each turn. Click or tap a card (or press Enter) to turn it.</p>
+<div class="ctrl">
+<button id="shuf" type="button">Shuffle</button>
+<button id="reset" type="button">Turn all back to quotes</button>
+</div>
+</header>
+</div>
+
+<style>
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;padding:0 max(5vw,16px) 56px}
+.card{perspective:1400px;cursor:pointer;border-radius:14px}
+.in{display:grid;transition:transform .55s ease;transform-style:preserve-3d;min-height:360px}
+.f{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column}
+.f.b{transform:rotateY(180deg)}
+.s0{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px -14px rgba(0,0,0,.35)}
+.s1{background:var(--who);border:1px solid var(--line);box-shadow:0 8px 20px -14px rgba(0,0,0,.35);align-items:center;text-align:center}
+.s2{background:var(--back);color:var(--backink)}
+.no{font-size:13px;color:var(--mute);font-weight:600;align-self:flex-start}
+.s2 .no{color:#bfe6e8}
+.q{font:italic 500 clamp(19px,2vw,22px)/1.4 "Source Serif 4",Georgia,serif;margin:14px 0 auto;text-wrap:pretty}
+.q.long{font-size:18px}
+.hint{margin-top:14px;font-size:13px;color:var(--mute);align-self:flex-start}
+.s2 .hint{color:#bfe6e8}
+.pic{width:168px;height:168px;border-radius:50%;margin:18px auto 14px;overflow:hidden;background:light-dark(#dfe7e8,#2c3439);display:grid;place-items:center;font:700 52px/1 "Public Sans",sans-serif;color:var(--acc);flex:none}
+.pic img{width:100%;height:100%;object-fit:cover}
+.nm{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.up{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin-top:10px;border-radius:8px;border:1px dashed var(--line);font-size:14px;font-weight:600;color:var(--acc);cursor:pointer}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.rm{font-size:13px;min-height:32px;padding:0 10px;margin-top:6px;border:0;background:none;color:var(--mute);text-decoration:underline}
+.s2 h2{font-size:21px;line-height:1.15;margin:8px 0 10px}
+.s2 p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.lab{font-size:13px;font-weight:700;margin:4px 0 2px;opacity:.85}
+.src{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:14px}
+.src a{color:#d6f2f3;font-weight:600;text-underline-offset:3px}
+.note{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--mute);font-size:14px}
+</style>
+<main class="grid" id="grid"></main>
+<p class="note">Photos you add stay in this browser only. They don't travel with the link, so add them on the computer you'll present from. Quotes are as reported by the linked sources; check them against the original video or post where you can.</p>
+
+<script>
+{
+const C=[{"n": "1", "q": "As most institutions give little or no regard for white youth today, Active Clubs' role will fill that gap.", "p": "White \"culture\" under threat", "w": "Robert Rundo", "m": "Attempts to stoke white grievance as a means of recruiting people into the movement. Fabricates the problem then pitches themselves as a solution.", "l": "Requests for a white student union or white history month", "s": "Active Club post, via Daily Kos / Right Wing Watch", "u": "https://www.dailykos.com/stories/2054946"}, {"n": "3", "q": "It's become normalized to be racist against white people.", "p": "White grievance / \"anti-white racism\"", "w": "Chaya Raichik", "m": "Flips the discussion around racism as a means to undermine any discussion about racism or bigotry.", "l": "Challenges to multicultural curriculum by students or community members. Challenges to DEI efforts in schools.", "s": "X post, Nov. 9, 2022, via SPLC", "u": "https://www.splcenter.org/resources/extremist-files/chaya-raichik/"}, {"n": "4", "q": "They're importing people who want to destroy America.", "p": "Great Replacement Theory", "w": "Chaya Raichik", "m": "Claims that a secret cabal of Jewish people or their puppets are opening the borders to disenfranchise white voters.", "l": "Antisemitic dog whistles like \"globalists, elitists etc.\" xenophobic statements about people of color.", "s": "2024 interview, via Media Matters", "u": "https://www.mediamatters.org/libs-tiktok/libs-tiktok-creator-endorses-great-replacement-conspiracy-theory-theyre-importing"}, {"n": "6", "q": "The Myth of Separation", "p": "\"Separation of church and state is a myth\"", "w": "David Barton (book title, 1993)", "m": "Rewrites American history to undermine the separation of church and state as a means of challenging public education and insert biblical lessons into school curriculum.", "l": "\"The words aren't in the Constitution.\" Pushes for Ten Commandments posters, school chaplains, or Bible-based curriculum.", "s": "Texas Tribune, 2022", "u": "https://www.texastribune.org/2022/07/29/texas-church-state-separation-opposition"}, {"n": "7", "q": "America's 82 to 88 percent professing Christian. I would say that qualifies for a Christian nation.", "p": "\"America is a Christian nation\"", "w": "David Barton", "m": "Falsifies data to inflate the percentage of American Christians to support false claim about American history.", "l": "Students citing illegitimate and/or biased sources in their papers. Community members or school board members advocating for biblically infused curriculum. Challenges to curriculum about LGBTQIA+ people and issues.", "s": "NPR, 2012", "u": "https://www.npr.org/2012/08/08/157777697/cue-the-tape-how-david-barton-sees-the-world"}, {"n": "9", "q": "In my ideal society, we would vote as households. And I would ordinarily be the one that would cast the vote.", "p": "Head-of-household rule", "w": "Doug Wilson", "m": "Household voting is an obfuscation of the intent to repeal the 19th amendment giving women the right to vote. Steeped in patriarchal misogyny, household voting places men at the head of households then allows \"households to vote\".", "l": "Most likely in jokes about taking away women’s right to vote. Could also show up in civics or social studies classes.", "s": "CNN segment, via HuffPost/AOL", "u": "https://www.aol.com/very-real-possibility-trump-could-203017201.html"}, {"n": "10", "q": "You know what democracy has given us? Obesity. Low rates of literacy. It's given us divorce, abortion, gay marriage, liberalism, pornography.", "p": "Democracy as decay", "w": "Nick Fuentes", "m": "Blatant antidemocracy statement steeped in misogyny, anti-LGBTQIA+ bigotry etc. to normalize antidemocracy ideas.", "l": "As students repeating the talking points as their own. Or in jokes", "s": "Livestream, via Right Wing Watch", "u": "https://rightwingwatch.org/post/im-a-12th-century-man-white-nationalist-nick-fuentes-longs-for-the-days-of-catholic-monarchy-crusades-and-inquisitions"}, {"n": "12", "q": "You can call us racists, white supremacists, Nazis, & bigots. You can disavow us on social media from your cushy Campus Reform job. But you will not replace us. The rootless transnational elite knows that a tidal wave of white identity is coming. And they know that once the word gets out, they will not be able to stop us. The fire rises!", "p": "Great Replacement Theory", "w": "Nick Fuentes", "m": "References a fictional rising white nationalist undercurrent as a way of inflating their influence", "l": "Claims that bigoted viewpoints have widespread support.", "s": "Facebook post after Charlottesville", "u": "https://www.splcenter.org/resources/extremist-files/nick-fuentes/"}, {"n": "13", "q": "Jews are running society, women need to shut the f*** up, Blacks need to be imprisoned for the most part, and we would live in paradise — it’s that simple!", "p": "Antisemitism, misogyny racism and white nationalism", "w": "Nick Fuentes", "m": "Blatant racism, sexism, and antisemitism normalized and platformed on mainstream media.", "l": "Repeated as jokes or talking points either in class work or in student banter.", "s": "Piers Morgan Uncensored", "u": "https://www.youtube.com/watch?v=X_KXvjOJ7YA"}];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=w=>String(w).split(/[,(]/)[0].trim();
+const ini=w=>base(w).split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const KEY='qtp-photos-v1';
+let photos={};try{photos=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(photos));return true}catch(e){return false}};
+const g=document.getElementById('grid');
+let order=C.map((_,i)=>i);
+const state=new Map();
+const face=(i,pos,step)=>{const c=C[i];
+ if(step===0)return `<span class="no">Card ${pos}</span><p class="q${c.q.length>220?' long':''}">“${esc(c.q)}”</p><span class="hint">Tap to see who said it</span>`;
+ if(step===1){const nm=base(c.w),ph=photos[nm];
+  return `<span class="no">Card ${pos} · Who said it</span><div class="pic">${ph?`<img alt="Photo of ${esc(nm)}" src="${esc(ph)}">`:esc(ini(c.w))}</div><p class="nm">${esc(c.w)}</p>
+  <label class="up">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-who="${esc(nm)}"></label>${ph?`<button class="rm" type="button" data-rm="${esc(nm)}">Remove photo</button>`:''}<span class="hint" style="align-self:center">Tap to see the talking point</span>`}
+ return `<span class="no">Card ${pos} · The talking point</span><h2>${esc(c.p)}</h2>${c.m?`<div class="lab">What it means</div><p>${esc(c.m)}</p>`:''}${c.l?`<div class="lab">How it shows up in schools</div><p>${esc(c.l)}</p>`:''}<div class="src">Source: ${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.s||c.u)} ↗</a>`:esc(c.s)}</div><span class="hint">Tap to start over</span>`};
+const draw=(el)=>{const i=+el.dataset.i,pos=+el.dataset.pos,n=state.get(i)||0;const fs=el.querySelectorAll('.f');const vis=fs[n%2],step=n%3;
+ vis.className='f '+(n%2?'b ':'')+'s'+step;vis.innerHTML=face(i,pos,step);
+ el.querySelector('.in').style.transform=`rotateY(${n*180}deg)`;el.setAttribute('aria-label',`Card ${pos}, side ${step+1} of 3, press to turn`)};
+const render=()=>{g.innerHTML=order.map((i,k)=>`<div class="card" tabindex="0" role="button" data-i="${i}" data-pos="${k+1}"><div class="in"><div class="f s0"></div><div class="f b s1"></div></div></div>`).join('');
+ g.querySelectorAll('.card').forEach(draw)};
+const turn=el=>{const i=+el.dataset.i;state.set(i,(state.get(i)||0)+1);draw(el)};
+g.addEventListener('click',e=>{if(e.target.closest('a,label,input,button'))return;const el=e.target.closest('.card');if(el)turn(el)});
+g.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();turn(e.target)}});
+const redrawWho=nm=>g.querySelectorAll('.card').forEach(el=>{if(base(C[+el.dataset.i].w)===nm&&(state.get(+el.dataset.i)||0)%3===1)draw(el)});
+g.addEventListener('change',e=>{const inp=e.target.closest('input[type=file]');if(!inp||!inp.files[0])return;const nm=inp.dataset.who;
+ const img=new Image(),url=URL.createObjectURL(inp.files[0]);
+ img.onload=()=>{const s=360,cv=document.createElement('canvas');cv.width=cv.height=s;const k=Math.max(s/img.width,s/img.height);const w=img.width*k,h=img.height*k;cv.getContext('2d').drawImage(img,(s-w)/2,(s-h)/2,w,h);URL.revokeObjectURL(url);
+  photos[nm]=cv.toDataURL('image/jpeg',.85);save();redrawWho(nm)};
+ img.src=url});
+g.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;delete photos[b.dataset.rm];save();redrawWho(b.dataset.rm)});
+document.getElementById('reset').addEventListener('click',()=>{state.clear();render()});
+document.getElementById('shuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}state.clear();render()});
+render();
+}
+</script>
+</body>
+</html>
